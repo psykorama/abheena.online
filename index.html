@@ -353,8 +353,15 @@ img.art.orn,img.art.dvd{width:auto;height:22px;margin-left:auto;margin-right:aut
 @keyframes dropL{0%{opacity:0;transform:translate(-30px,-26px) rotate(-18deg) scale(1.08)}100%{opacity:1;transform:rotate(-6deg) translateX(8px)}}
 @keyframes dropR{0%{opacity:0;transform:translate(30px,-26px) rotate(16deg) scale(1.08)}100%{opacity:1;transform:rotate(5deg) translate(-8px,10px)}}
 /* the photo on the chapter in focus drifts in slowly */
-.chap .ph{overflow:visible;z-index:2}.chap .phc{position:absolute;inset:0;overflow:hidden;display:block}.chap .ph img{transition:transform 6s cubic-bezier(.2,.6,.2,1)}.chap.on .ph img{transform:scale(1.06)}
-@media (prefers-reduced-motion:reduce){.card.rv .pol{opacity:1!important;animation:none!important}.chap.on .ph img{transform:none}}.pol.r{transform:rotate(5deg) translate(-8px,10px)}
+.chap .ph{overflow:hidden}.chap .phc{position:absolute;inset:0;overflow:hidden;display:block}
+/* horizontal parallax: the photo drifts against the swipe */
+.chap .ph img{transform:translate3d(var(--px,0px),0,0) scale(1.14);will-change:transform}
+/* chapter icon sits on the card itself, above the photo edge, and pops when its card comes into focus */
+.chap .num{top:calc(78cqw * .75 - 23px);bottom:auto!important;z-index:5!important;transition:transform .7s var(--spring),box-shadow .5s}
+.chap:not(.on) .num{transform:scale(.82) rotate(-12deg)}
+.chap.on .num{animation:numPop .8s var(--spring)}
+@keyframes numPop{0%{transform:scale(.7) rotate(-18deg)}60%{transform:scale(1.1) rotate(4deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.card.rv .pol{opacity:1!important;animation:none!important}.chap .ph img{transform:scale(1.08)!important}.chap .num{animation:none!important;transform:none!important}}.pol.r{transform:rotate(5deg) translate(-8px,10px)}
 .card:hover .pol.l,.kids:active .pol.l{transform:rotate(-9deg) translateX(-4px)}.card:hover .pol.r,.kids:active .pol.r{transform:rotate(8deg) translate(4px,10px)}
 </style>
 <section id="invite" class="band tint" data-s="Invitation">
@@ -965,11 +972,13 @@ const S=[
  ['10:30 AM. The message.','i-clock','One morning, one text, and one very important sentence.',['One morning at 10:30, a message from Heena: he had become someone special to hear from.','No grand declaration. No violins. Just an honest sentence that quietly changed the plot.','For Abhisar, that message said more than it probably realised.']],
  ['And here we are','i-rings','Almost-meetings, detours and baingan-related developments. And now, a wedding.',['Ours was never a straight line: almost-meetings, a rejected invitation, a flight seat, a glowing review, chicken pox, a blanket, a road trip and one very important message.','Somewhere in all of that, two people who kept crossing paths finally found their way to each other.','And now, after all the coincidences, detours and baingan-related developments, we\'re getting married. We\'d love for you to be there.']]];
 const chaps=$('#chaps'),dots=$('#dots');
-chaps.innerHTML=S.map(([t,ic,tz],i)=>`<article class="chap${i?'':' on'}"><div class="ph"><span class="phc"><img src="img/c${i+1}.webp" alt="" loading="lazy" decoding="async"></span><span class="num"><svg class="ic"><use href="#${ic}"/></svg></span></div><div class="bd"><p class="cn">Chapter ${i+1} of 9</p><h3>${esc(t)}</h3><p class="t">${esc(tz)}</p><button class="more" type="button" data-i="${i}">Read the chapter<svg class="ic"><use href="#i-arr"/></svg></button></div></article>`).join('');
+chaps.innerHTML=S.map(([t,ic,tz],i)=>`<article class="chap${i?'':' on'}"><div class="ph"><span class="phc"><img src="img/c${i+1}.webp" alt="" loading="lazy" decoding="async"></span></div><span class="num"><svg class="ic"><use href="#${ic}"/></svg></span><div class="bd"><p class="cn">Chapter ${i+1} of 9</p><h3>${esc(t)}</h3><p class="t">${esc(tz)}</p><button class="more" type="button" data-i="${i}">Read the chapter<svg class="ic"><use href="#i-arr"/></svg></button></div></article>`).join('');
 dots.innerHTML=S.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
 const cards=[...chaps.children],dotEls=[...dots.children];let ci=0;
 function setCi(i){ci=i;cards.forEach((c,j)=>c.classList.toggle('on',j===i));dotEls.forEach((d,j)=>d.classList.toggle('on',j===i));$('#cPrev').disabled=i===0;$('#cNext').disabled=i===S.length-1}
-let sT;chaps.addEventListener('scroll',()=>{cancelAnimationFrame(sT);sT=requestAnimationFrame(()=>{const mid=chaps.scrollLeft+chaps.clientWidth/2;let best=0,bd=1e9;cards.forEach((c,j)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=j}});if(best!==ci)setCi(best)})},{passive:true});
+let sT;chaps.addEventListener('scroll',()=>{cancelAnimationFrame(sT);sT=requestAnimationFrame(()=>{const mid=chaps.scrollLeft+chaps.clientWidth/2;let best=0,bd=1e9;cards.forEach((c,j)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=j}});if(best!==ci)setCi(best);chapPar()})},{passive:true});
+function chapPar(){if(RM)return;const mid=chaps.scrollLeft+chaps.clientWidth/2;cards.forEach(c=>{const d=(c.offsetLeft+c.offsetWidth/2-mid)/c.offsetWidth;if(Math.abs(d)>1.6)return;c.style.setProperty('--px',(-d*22).toFixed(1)+'px')})}
+chapPar();
 const goCard=i=>{i=Math.max(0,Math.min(S.length-1,i));const c=cards[i];chaps.scrollTo({left:c.offsetLeft-(chaps.clientWidth-c.offsetWidth)/2,behavior:RM?'auto':'smooth'})};
 $('#cPrev').onclick=()=>goCard(ci-1);$('#cNext').onclick=()=>goCard(ci+1);setCi(0);
 chaps.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();goCard(ci+1)}if(e.key==='ArrowLeft'){e.preventDefault();goCard(ci-1)}});
