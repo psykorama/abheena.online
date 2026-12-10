@@ -581,7 +581,21 @@ textarea.inp{min-height:92px;resize:vertical;line-height:1.55}
 .sendrow .note{font-size:12px;color:var(--mute);line-height:1.5}
 .left{margin:0;font:600 12.5px/1.4 var(--sans);color:#8C4A0A;width:100%}
 .left:empty{display:none}
-.done{text-align:center;margin-top:30px}
+.done{text-align:center;margin-top:30px;padding:30px 22px 26px}
+.done .okb{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--fr);color:var(--paper)}
+.done .okb .ic{width:26px;height:26px}
+.done h4{font:400 26px/1.2 var(--disp);color:var(--grn);margin:0 0 6px}
+.done .ctas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+/* RSVP confirmation popup */
+.pop{position:absolute;inset:0;z-index:80;display:grid;place-items:center;padding:22px;background:rgba(30,24,18,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.pop[hidden]{display:none}
+.popc{position:relative;width:100%;max-width:340px;max-height:88%;overflow:auto;background:var(--fib),var(--grain),var(--paper);border:1px solid var(--line);border-radius:14px;padding:34px 22px 22px;text-align:center;box-shadow:0 30px 60px -20px rgba(20,14,8,.55)}
+.popc .dvd{margin:0 auto 4px}
+.popc h3{font:400 46px/1.1 var(--scr);color:var(--red);margin:6px 0 6px}
+.popc .tr{font-size:14px;color:var(--mute);margin:0 auto 18px;max-width:28ch;line-height:1.55}
+.popc .ctas{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.popx{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--mute);background:transparent;border:0;cursor:pointer}
+.popx:hover{background:var(--iv2)}.popx .ic{width:18px;height:18px}
 .done h3{font:400 46px/1.1 var(--scr);color:var(--red);margin:8px 0 6px}
 .done .tr{font-size:13.5px;color:var(--mute);margin:0 auto 18px;max-width:30ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 22px}
@@ -729,6 +743,7 @@ footer .fb svg{width:100%;height:100%;display:block}
 .lbx .x{top:14px;right:14px}.lbx .pv2{left:12px;top:50%;margin-top:-22px}.lbx .nx{right:12px;top:50%;margin-top:-22px}
 .lbx .ct{position:absolute;bottom:22px;left:0;right:0;text-align:center;font:500 12px/1 var(--sans);color:#E9D9CF;font-variant-numeric:tabular-nums}
 </style>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT" hidden><div class="popc" id="popc"></div></div>
 <div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true"><img id="lbImg" alt=""><button class="ib x" id="lbX" type="button" aria-label="Close photo"><svg class="ic"><use href="#i-x"/></svg></button><button class="ib pv2" id="lbP" type="button" aria-label="Previous photo"><svg class="ic"><use href="#i-arl"/></svg></button><button class="ib nx" id="lbN" type="button" aria-label="Next photo"><svg class="ic"><use href="#i-arr"/></svg></button><span class="ct" id="lbC"></span></div>
 <div class="sheetbg" id="sheetbg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" aria-hidden="true">
@@ -1167,13 +1182,24 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();tried=true;const m=m
   window.__rsvp=payload;
   let saved=!SHEET_URL?null:fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(()=>true).catch(()=>false);
   submitted=true;fab.classList.remove('show');burst($('#sendB'));$('#left').textContent='';
-  const done=$('#done'),yes=st.attend==='yes',first=esc(name.split(' ')[0]);
-  done.innerHTML=`<svg class="crn a"><use href="#corner"/></svg><svg class="crn b"><use href="#corner"/></svg><svg class="crn c"><use href="#corner"/></svg><svg class="crn d"><use href="#corner"/></svg>`+(yes?`<svg class="dvd"><use href="#divider"/></svg><h3>Milte hain!</h3><p class="tr">See you on the 20th, ${first}. Bring your dancing shoes and a spare pair.</p><div class="chips"><span><svg class="ic"><use href="#i-heart"/></svg>${n} ${n>1?'guests':'guest'}${pn?' · with '+esc(pn):''}</span><span><svg class="ic"><use href="#${st.food==='veg'?'i-leaf':'i-drum'}"/></svg>${st.food==='veg'?'Veg':'Non-veg'}</span><span><svg class="ic"><use href="#i-glass"/></svg>${st.drink==='yes'?esc(st.pref.join(', ')||'Surprise me'):'No drinks'}</span><span><svg class="ic"><use href="#${st.stay==='yes'?'i-bed':'i-home'}"/></svg>${st.stay==='yes'?'Staying over':'Heading home'}</span></div><div class="ctas"><a class="btn" href="${MAP}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-nav"/></svg>Get directions</a><button class="btn ghost" type="button" id="editB"><svg class="ic"><use href="#i-arl"/></svg>Edit RSVP</button></div>`
-   :`<svg class="dvd"><use href="#divider"/></svg><h3>We'll miss you</h3><p class="tr">Thank you for letting us know, ${first}. Raise a glass for us on the 20th. A big one.</p><div class="ctas"><button class="btn ghost" type="button" id="editB"><svg class="ic"><use href="#i-arl"/></svg>Changed your mind?</button></div>`)+`<p class="note" id="saveNote" style="margin:18px 0 0;font-size:12px;color:var(--mute)">${SHEET_URL?'Saving your RSVP…':'Preview only: RSVPs are saved once the site is live.'}</p>`;
-  if(saved)saved.then(ok=>{const n=$('#saveNote');if(n)n.textContent=ok?'Saved. We\'ve got you down.':'We couldn\'t reach our RSVP sheet. Please WhatsApp one of the numbers above.'});
-  $('#form').classList.add('hide');done.classList.remove('hide');done.animate([{opacity:0,transform:'translateY(16px) scale(.98)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'none'}],{duration:800,easing:EZ.out});
-  done.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
-  $('#editB').onclick=()=>{submitted=false;done.classList.add('hide');$('#form').classList.remove('hide');$('#form').scrollIntoView({behavior:'smooth',block:'start'})}});
+  const done=$('#done'),pop=$('#pop'),popc=$('#popc'),yes=st.attend==='yes',first=esc(name.split(' ')[0]);
+  const chips=`<div class="chips"><span><svg class="ic"><use href="#i-heart"/></svg>${n} ${n>1?'guests':'guest'}${pn?' · with '+esc(pn):''}</span><span><svg class="ic"><use href="#${st.food==='veg'?'i-leaf':'i-drum'}"/></svg>${st.food==='veg'?'Veg':'Non-veg'}</span><span><svg class="ic"><use href="#i-glass"/></svg>${st.drink==='yes'?esc(st.pref.join(', ')||'Surprise me'):'No drinks'}</span><span><svg class="ic"><use href="#${st.stay==='yes'?'i-bed':'i-home'}"/></svg>${st.stay==='yes'?'Staying over':'Heading home'}</span></div>`;
+  // the full thank-you lives in a popup
+  popc.innerHTML=`<button class="popx" type="button" id="popX" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button><svg class="dvd"><use href="#divider"/></svg>`+(yes
+    ?`<h3 id="popT">Milte hain!</h3><p class="tr">See you on the 20th, ${first}. Bring your dancing shoes and a spare pair.</p>${chips}`
+    :`<h3 id="popT">We'll miss you</h3><p class="tr">Thank you for letting us know, ${first}. Raise a glass for us on the 20th. A big one.</p>`)
+    +`<div class="ctas"><button class="btn" type="button" id="popOk">${yes?'Done':'Okay'}</button></div><p class="note" id="saveNote" style="margin:16px 0 0;font-size:12px;color:var(--mute)">${SHEET_URL?'Saving your RSVP…':'Preview only: RSVPs are saved once the site is live.'}</p>`;
+  // and the section itself shrinks to a short confirmation
+  done.innerHTML=`<span class="okb"><svg class="ic"><use href="#i-check"/></svg></span><h4>${yes?`You're on the list, ${first}`:`Got it, ${first}`}</h4><p class="tr" style="margin:0 auto">${yes?'Your RSVP is in. See you on the 20th.':'Your reply is in. We\'ll miss you.'}</p><div class="ctas"><button class="btn sec sm" type="button" id="seeB">View details</button><button class="btn ghost sm" type="button" id="editB"><svg class="ic"><use href="#i-arl"/></svg>Edit RSVP</button></div>`;
+  if(saved)saved.then(ok=>{const n=$('#saveNote');if(n)n.textContent=ok?'Saved. We\'ve got you down.':'We couldn\'t reach our RSVP sheet. Please try again in a bit, or message the couple.'});
+  $('#form').classList.add('hide');done.classList.remove('hide');
+  const openPop=()=>{pop.hidden=false;pop.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});popc.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'none'}],{duration:520,easing:EZ.out});setTimeout(()=>$('#popOk').focus(),60)};
+  const closePop=()=>{const a=pop.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-in'});a.finished.then(()=>{pop.hidden=true})};
+  openPop();done.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+  $('#popX').onclick=closePop;$('#popOk').onclick=closePop;pop.onclick=e=>{if(e.target===pop)closePop()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop()});
+  $('#seeB').onclick=openPop;
+  $('#editB').onclick=()=>{submitted=false;pop.hidden=true;done.classList.add('hide');$('#form').classList.remove('hide');$('#form').scrollIntoView({behavior:'smooth',block:'start'})}});
 
 
 
