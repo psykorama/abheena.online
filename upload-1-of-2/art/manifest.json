@@ -1,0 +1,52 @@
+{
+ "heroCorner": {
+  "src": "art/hero-corner.webp",
+  "w": 560,
+  "h": 532
+ },
+ "heroCorner2": {
+  "src": "art/hero-corner-01.webp",
+  "w": 560,
+  "h": 512
+ },
+ "divider": {
+  "src": "art/divider.webp",
+  "w": 480,
+  "h": 70
+ },
+ "envTop": {
+  "src": "art/envTop.webp",
+  "w": 720,
+  "h": 1280
+ },
+ "envBottom": {
+  "src": "art/envBottom.webp",
+  "w": 720,
+  "h": 1280
+ },
+ "envLeft": {
+  "src": "art/envLeft.webp",
+  "w": 720,
+  "h": 1280
+ },
+ "envRight": {
+  "src": "art/envRight.webp",
+  "w": 720,
+  "h": 1280
+ },
+ "border": {
+  "src": "art/border.webp",
+  "w": 845,
+  "h": 120
+ },
+ "panelMoments": {
+  "src": "art/panel-moments.webp",
+  "w": 1000,
+  "h": 1000
+ },
+ "panelFooter": {
+  "src": "art/panel-footer.webp",
+  "w": 1000,
+  "h": 1000
+ }
+}
