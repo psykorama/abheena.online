@@ -60,7 +60,9 @@ h2{font:400 clamp(27px,8cqw,34px)/1.16 var(--disp);color:var(--grn)}
 .band{padding:56px 0;position:relative;background:transparent}
 .band.tint{background:transparent}
 .band.dark{background:var(--fib),var(--grain),var(--mott),var(--kraft);color:var(--ink);padding-top:84px;padding-bottom:84px}
-.folkT,.folkB{position:absolute;left:0;right:0;height:40px;overflow:hidden}.folkT{top:0}.folkB{bottom:0}.folk{display:block;width:auto;height:100%}
+.folkT,.folkB{position:absolute;left:0;right:0;height:40px;overflow:hidden;contain:strict}
+/* the strip is one tile wider on each side and slides on the GPU, so scrolling never repaints it */
+.fk{position:absolute;top:0;bottom:0;left:calc(var(--tw,282px)*-1);width:calc(100% + var(--tw,282px)*2);background-repeat:repeat-x;background-position:0 50%;background-size:var(--tw,282px) 100%;will-change:transform;display:block}.folkT{top:0}.folkB{bottom:0}.folk{display:block;width:auto;height:100%}
 .band.dark h2{color:var(--ink)}.band.dark .kick{color:var(--red)}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rv{opacity:0;transform:translateY(16px);filter:blur(4px);transition:opacity .9s var(--out),transform .9s var(--out),filter .9s var(--out);transition-delay:var(--d,0ms)}
@@ -1077,7 +1079,7 @@ function spinUpd(){const y=scr.scrollTop;spinners.forEach(el=>el&&el.style.setPr
   // hero flowers drift at different depths: the top bunch lifts away faster, the bottom one lags behind
   if(y<scr.clientHeight*1.3&&!RM){$('#hcTL').style.setProperty('--py',(-y*.28).toFixed(1)+'px');$('#hcBR').style.setProperty('--py',(y*.32).toFixed(1)+'px');$('#hcBR').style.setProperty('--px',(y*.3).toFixed(1)+'px');$('#hcTL').style.setProperty('--px',(-y*.1).toFixed(1)+'px')}
   // seamless folk borders slide sideways as you scroll, alternating direction
-  bloomUpd();if(!RM)strips.forEach((el,i)=>{const dx=(y*.35*(i%2?-1:1)).toFixed(1)+'px';el.style.backgroundPositionX=dx;const sv=el.firstElementChild;if(sv)sv.style.transform=`translateX(${dx})`})}
+  bloomUpd();if(!RM){const vh=scr.clientHeight;strips.forEach((el,i)=>{const c=el.firstElementChild;if(!c)return;const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const t=el._tw||(el._tw=parseFloat(el.style.getPropertyValue('--tw'))||96),d=((y*.35*(i%2?-1:1))%t);c.style.transform=`translate3d(${d.toFixed(2)}px,0,0)`})}}
 let rq=0;scr.addEventListener('scroll',()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;railUpd();navUpd();spinUpd()})},{passive:true});
 fab.addEventListener('click',e=>{e.preventDefault();scr.scrollTo({top:$('#rsvp').offsetTop-58,behavior:RM?'auto':'smooth'})});
 nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=$(a.getAttribute('href'));scr.scrollTo({top:a.classList.contains('mono')?0:t.offsetTop-58,behavior:RM?'auto':'smooth'})});
@@ -1213,7 +1215,7 @@ fetch('art/manifest.json').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;
   if(m.heroCorner){$('#hcTL').innerHTML=img(m.heroCorner);$('#hcBR').innerHTML=img(m.heroCorner2||m.heroCorner,'flip')}
   [['envTop','#lT'],['envBottom','#lB'],['envLeft','#lL'],['envRight','#lR']].forEach(([k,s])=>{if(m[k])$(s).innerHTML=img(m[k],'cover')});
   if(m.envTop)$('#lF').innerHTML='';
-  if(m.border)$$('.folkT,.folkB').forEach(el=>{el.innerHTML='';el.style.background=`url(${m.border.src}) repeat-x center/auto 100%`});
+  if(m.border){const ar=(m.border.w||845)/(m.border.h||120);$$('.folkT,.folkB').forEach(el=>{el.innerHTML='<i class="fk"></i>';el.style.setProperty('--tw',(el.clientHeight*ar).toFixed(2)+'px');el.firstChild.style.backgroundImage=`url(${m.border.src})`})}
   if(m.panelMoments){const g=$('#gallery');g.classList.add('artbg');g.style.background=`linear-gradient(rgba(122,52,34,.86),rgba(122,52,34,.86)),url(${m.panelMoments.src}) center/cover no-repeat`}
   if(m.panelFooter){const f=$('footer');f.classList.add('artbg');f.style.background=`radial-gradient(ellipse 80% 45% at 50% 42%,rgba(38,31,27,.94),rgba(38,31,27,.8) 70%),url(${m.panelFooter.src}) center/cover no-repeat`}
   if(m.divider)$$('svg.dvd,svg.orn').forEach(el=>{el.outerHTML=`<img class="art ${el.classList.contains('orn')?'orn rv':'dvd'}" src="${m.divider.src}" alt="" style="--d:350ms">`});

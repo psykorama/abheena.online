@@ -36,8 +36,8 @@
  },
  "border": {
   "src": "art/border.webp",
-  "w": 845,
-  "h": 120
+  "w": 620,
+  "h": 88
  },
  "panelMoments": {
   "src": "art/panel-moments.webp",
