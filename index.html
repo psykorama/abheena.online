@@ -170,7 +170,7 @@ button,input,textarea{font:inherit;color:inherit}
 .ebg{position:absolute;inset:-4%;background:var(--fib),var(--grain),radial-gradient(ellipse 90% 70% at 50% 50%,#F1E4CB 0,#E6D3B3 78%);will-change:transform}
 .e-card.fz::after{opacity:0}
 #env[hidden]{display:none}
-.lay{position:absolute;inset:0;pointer-events:none;will-change:transform;z-index:9}
+.lay{position:absolute;inset:0;pointer-events:none;z-index:9}
 .lay svg{width:100%;height:100%;display:block}
 .bl{transform-box:fill-box;transform-origin:50% 60%;animation:bloomIn 1.4s var(--out) var(--bd,0ms) both}
 @keyframes bloomIn{from{opacity:0;transform:scale(.55) rotate(-10deg)}to{opacity:1;transform:none}}
@@ -185,7 +185,7 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes swp{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 .envwrap{position:absolute;left:13.5cqw;top:13.5cqh;width:73cqw;height:73cqh;will-change:transform;animation:envIn 1.3s var(--out) .1s both}
 @keyframes envIn{from{opacity:0;transform:translateY(4cqh) scale(.95)}to{opacity:1;transform:none}}
-.envelope{position:absolute;inset:0;perspective:1600px}
+.envelope{position:absolute;inset:0}
 .e-shadow{position:absolute;inset:3% 2% -2%;background:#2C3320;opacity:.32;filter:blur(24px);border-radius:8px}
 .e-back{position:absolute;inset:0;border-radius:3px;background:var(--linen),radial-gradient(ellipse at 40% 30%,#6A7E51,#586B43 60%,#4A5B37)}
 .e-card{position:absolute;inset:4%;z-index:2;overflow:hidden;border-radius:2px;background:var(--iv);box-shadow:0 2px 10px rgba(40,0,6,.35);will-change:transform}
@@ -195,11 +195,12 @@ button,input,textarea{font:inherit;color:inherit}
 .pv{position:absolute;left:0;top:0;transform-origin:0 0;container-type:size;pointer-events:none}
 .pv *{transition:none!important;animation:none!important}
 .pv .rv{opacity:1;transform:none;filter:none}
-.e-pocket{position:absolute;inset:0;z-index:3;pointer-events:none;transform-style:preserve-3d}
+.e-pocket{position:absolute;inset:0;z-index:3;pointer-events:none}
 /* three front flaps, each hinged on its own edge, so the whole envelope can open out flat */
-.pf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.pf{position:absolute;inset:0}
 .pf.l{transform-origin:0 50%}.pf.r{transform-origin:100% 50%}.pf.b{transform-origin:50% 100%;z-index:1}
-.pf i{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pf i{position:absolute;inset:0}
+.pf .n{display:none!important}
 .pf.l i{clip-path:polygon(0 0,53% 50%,0 100%)}.pf.r i{clip-path:polygon(100% 0,47% 50%,100% 100%)}.pf.b i{clip-path:polygon(0 100%,50% 51%,100% 100%)}
 /* the lining face is turned over on its own centre, so its outline is mirrored to land under the outer face */
 .pf.l .n{clip-path:polygon(100% 0,47% 50%,100% 100%)}.pf.r .n{clip-path:polygon(0 0,53% 50%,0 100%)}.pf.b .n{clip-path:polygon(0 0,50% 49%,100% 0)}
@@ -210,7 +211,7 @@ button,input,textarea{font:inherit;color:inherit}
 .pf.b .n{transform:rotateX(180deg);background:var(--linen),linear-gradient(180deg,#66794D,#5B6E46 80%,#546640)}
 .e-flap::after{content:"";position:absolute;inset:0}
 .pf .o::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(30,40,20,.35)}
-.e-flapw{position:absolute;left:0;right:0;top:0;height:50%;z-index:5;transform-origin:50% 0;transform-style:preserve-3d;filter:drop-shadow(0 8px 8px rgba(14,22,8,.42))}
+.e-flapw{position:absolute;left:0;right:0;top:0;height:50%;z-index:5;transform-origin:50% 0;filter:drop-shadow(0 8px 8px rgba(14,22,8,.42))}
 .e-flap{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);background:var(--linen),linear-gradient(180deg,#5B6E46,#63764E 70%,#6B7E56)}
 .e-flapw svg{position:absolute;inset:0;width:100%;height:100%}
 .e-rim{position:absolute;inset:6px;border:1px solid rgba(201,164,101,.45);border-radius:1px;z-index:6;pointer-events:none}
@@ -911,24 +912,23 @@ async function openEnv(){if(opened)return;opened=true;sealw.classList.remove('br
   A($('#sealL'),[{transform:'none',opacity:1},{transform:'translate(-40%,170%) rotate(-55deg)',opacity:0}],{duration:900,delay:170,easing:SIN_IN});
   A($('#sealR'),[{transform:'none',opacity:1},{transform:'translate(36%,180%) rotate(50deg)',opacity:0}],{duration:900,delay:170,easing:SIN_IN});
   // flaps unfold in a wave: top, then sides, then bottom
-  A(flap,[{transform:'rotateX(0deg)'},{transform:'rotateX(180deg)'}],{duration:760,delay:200,easing:SIN});setTimeout(()=>flap.style.zIndex=1,580);
+  A(flap,[{transform:'scaleY(1)'},{transform:'scaleY(-1)'}],{duration:760,delay:200,easing:SIN});setTimeout(()=>flap.style.zIndex=1,580);
   A($('#eRim'),[{opacity:1},{opacity:0}],{duration:400,delay:200,easing:SIN});
-  A($('#pfL'),[{transform:'rotateY(0deg)'},{transform:'rotateY(-178deg)'}],{duration:720,delay:380,easing:SIN});
-  A($('#pfR'),[{transform:'rotateY(0deg)'},{transform:'rotateY(178deg)'}],{duration:720,delay:380,easing:SIN});
-  A($('#pfB'),[{transform:'rotateX(0deg)'},{transform:'rotateX(-178deg)'}],{duration:720,delay:500,easing:SIN});
+  A($('#pfL'),[{transform:'scaleX(1)'},{transform:'scaleX(-1)'}],{duration:720,delay:380,easing:SIN});
+  A($('#pfR'),[{transform:'scaleX(1)'},{transform:'scaleX(-1)'}],{duration:720,delay:380,easing:SIN});
+  A($('#pfB'),[{transform:'scaleY(1)'},{transform:'scaleY(-1)'}],{duration:720,delay:500,easing:SIN});
   // camera eases back while the envelope opens…
   A(envl,[{transform:'translateY(0px) scale(1)'},{transform:PB}],{duration:1000,delay:150,easing:SIN});
   // …the flower frame grows past the edges of the screen as one piece…
-  layers.forEach(l=>A(l,[{transform:'scale(1)',filter:'blur(0px)',opacity:1},{transform:'scale(1.12)',filter:'blur(0px)',opacity:1,offset:.35},{transform:'scale(2.6)',filter:'blur(6px)',opacity:1,offset:.85},{transform:'scale(3)',filter:'blur(8px)',opacity:0}],{duration:1700,delay:350,easing:SIN}));
-  A($('#ebg'),[{transform:'scale(1)',filter:'blur(0px)'},{transform:'scale(1.35)',filter:'blur(4px)'}],{duration:1700,delay:700,easing:SIN});
+  layers.forEach(l=>A(l,[{transform:'scale(1)',opacity:1},{transform:'scale(1.12)',opacity:1,offset:.35},{transform:'scale(2.6)',opacity:1,offset:.85},{transform:'scale(3)',opacity:0}],{duration:1700,delay:350,easing:SIN}));
+  A($('#ebg'),[{transform:'scale(1)'},{transform:'scale(1.35)'}],{duration:1700,delay:700,easing:SIN});
   // …then glides in on the card while the empty envelope drifts away below it
   const ZD=1500,ZS=T-ZD;setTimeout(()=>{card.style.zIndex=8},ZS-260);
   A(card,[{transform:'translateY(0)',boxShadow:'0 2px 10px rgba(20,30,12,.3)'},{transform:'translateY(-8%)',boxShadow:'0 30px 60px -22px rgba(20,30,12,.5)',offset:.35},{transform:'translateY(0)',boxShadow:'0 0 0 0 rgba(0,0,0,0)'}],{duration:ZD+200,delay:ZS-200,easing:SIN});
   setTimeout(()=>card.classList.add('fz'),ZS+ZD*.55);
   const fall=(el,base,rot)=>A(el,[{transform:`translateY(0px) rotate(0deg) ${base}`},{transform:`translateY(${H*1.2}px) rotate(${rot}deg) ${base}`}],{duration:ZD,delay:ZS,easing:SIN_IN,fill:'forwards'});
-  fall($('#eBack'),'',4);fall($('#ePocket'),'',4);fall($('#eShadow'),'',4);fall(flap,'rotateX(180deg)',6);
-  A(envwrap,[{filter:'blur(0px)'},{filter:'blur(1.6px)',offset:.6},{filter:'blur(0px)'}],{duration:ZD,delay:ZS,easing:SIN});
-  const z=A(envwrap,[{transform:'scale(1)'},{transform:`scale(${s})`}],{duration:ZD,delay:ZS,easing:SIN});
+  fall($('#eBack'),'',4);fall($('#ePocket'),'',4);fall($('#eShadow'),'',4);fall(flap,'scaleY(-1)',6);
+    const z=A(envwrap,[{transform:'scale(1)'},{transform:`scale(${s})`}],{duration:ZD,delay:ZS,easing:SIN});
   await z.finished;done(null,true);}
 function skipEnv(){if(opened)return;opened=true;clearTimeout(breatheT);
   A(env,[{opacity:1},{opacity:0}],{duration:RM?1:450,easing:'ease'}).finished.then(()=>done(returning?'#venue':null,false))}
