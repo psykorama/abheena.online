@@ -425,11 +425,12 @@ img.art.orn,img.art.dvd{width:auto;height:22px;margin-left:auto;margin-right:aut
 <style>
 #gallery{overflow:hidden;--gb:#E6D3B3}
 
-.stage{position:relative;height:min(124cqw,630px);margin:max(-3cqw,-15px) 0 max(-12cqw,-60px);perspective-origin:50% 50%;cursor:pointer;touch-action:pan-y;overflow:hidden;overflow-x:clip;overflow-y:visible}
+.stage{position:relative;height:min(124cqw,630px);margin:max(-3cqw,-15px) 0 max(-12cqw,-60px);perspective-origin:50% 50%;cursor:pointer;touch-action:pan-y;overflow:visible}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .ri{position:absolute;width:var(--w);height:var(--h);left:calc(var(--w)/-2);top:calc(var(--h)/-2);transform-style:preserve-3d}
-.fa,.fb{position:absolute;inset:0;border-radius:3px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 30px -6px rgba(38,10,4,.6),0 4px 10px rgba(38,10,4,.35);border:1px solid var(--fr);outline:2px solid rgba(253,249,241,.9);outline-offset:-3px;border-radius:3px}
+.fa,.fb{position:absolute;inset:0;border-radius:3px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:none;border:1px solid var(--fr);outline:2px solid rgba(253,249,241,.9);outline-offset:-3px;border-radius:3px}
 .fb{transform:rotateY(180deg)}
+.psh{position:absolute;left:-8%;right:-8%;top:-4%;bottom:-22%;background:url(tx/pshadow.webp) 0 0/100% 100% no-repeat;pointer-events:none}
 .fa svg,.fb svg{width:100%;height:100%;display:block}
 .haze{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#E6D3B3 0,transparent 16%,transparent 86%,#E6D3B3 100%);transition:opacity .6s}
 .stage.focus .haze{opacity:.4}
@@ -1039,8 +1040,8 @@ const dugIO=new IntersectionObserver(en=>{if(en[0].isIntersecting){$('#duggu').c
 /* ---------- carousel ---------- */
 const N=12,M=66,step=360/N,stage=$('#stage'),ring=$('#ring');
 const PH=i=>`th/g${String(i+1).padStart(2,'0')}.webp`,PHF=i=>`img/g${String(i+1).padStart(2,'0')}.webp`;const slotP=Array.from({length:N},(_,i)=>i);let curP=0;
-ring.innerHTML=Array.from({length:N},(_,i)=>{const p=`<img src="${PH(i)}" alt="" loading="lazy" decoding="async">`;return `<div class="ri" data-i="${i}"><div class="fa">${p}</div><div class="fb" aria-hidden="true">${p}</div></div>`}).join('');
-const ris=[...ring.children],faces=ris.map(r=>[...r.children]);
+ring.innerHTML=Array.from({length:N},(_,i)=>{const p=`<img src="${PH(i)}" alt="" loading="lazy" decoding="async">`;return `<div class="ri" data-i="${i}"><div class="psh"></div><div class="fa">${p}</div><div class="fb" aria-hidden="true">${p}</div></div>`}).join('');
+const ris=[...ring.children],faces=ris.map(r=>[...r.querySelectorAll('.fa,.fb')]),shs=ris.map(r=>r.querySelector('.psh'));
 let W=360,R=170,Pout=900,Pin=300,cIn=90;
 function size(){W=stage.clientWidth||360;const w=Math.min(230,W*.29),h=w*1.333;R=W*.7;Pout=W*2.6;Pin=R*1.75;cIn=R*.14;stage.style.setProperty('--w',w+'px');stage.style.setProperty('--h',h+'px');ris.forEach((el,i)=>el.style.transform=`rotateY(${i*step}deg) translateZ(${R}px)`)}
 const G={t:0,ang:0};let tw=[],mode='out',vis=false,last=0,lastStep=0,pinned=false;
@@ -1049,7 +1050,7 @@ function anim(k,to,d){tw=tw.filter(x=>x.k!==k);tw.push({k,f:G[k],to,s:performanc
 function render(){const e=G.t,P2=Pout+(Pin-Pout)*e,d=Pout+(cIn-Pout)*e,dz=P2-d,tilt=-15+13*e;
   stage.style.perspective=P2.toFixed(1)+'px';ring.style.transform=`translateZ(${dz.toFixed(1)}px) rotateX(${tilt.toFixed(2)}deg) rotateY(${G.ang.toFixed(2)}deg)`;
   ris.forEach((el,i)=>{const c=Math.cos((G.ang+i*step)*Math.PI/180),depth=d-R*c;const oO=c>-.3?1:Math.max(.55,1-(-.3-c)/.7*.45),bO=c<-.3?(-.3-c)*1.6:0;const oI=Math.max(0,Math.min(1,(depth-.4*R)/(.3*R)));const near=Math.max(0,Math.min(1,(depth-.3*R)/(.5*R)));const o=(oO+(oI-oO)*e)*near,b=bO*(1-e);
-    el.style.visibility=(depth<R*.2||o<.01)?'hidden':'';for(const f of faces[i]){f.style.opacity=o.toFixed(3);f.style.filter=b>.05?`blur(${b.toFixed(1)}px)`:''}})}
+    el.style.visibility=(depth<R*.2||o<.01)?'hidden':'';shs[i].style.opacity=o.toFixed(3);for(const f of faces[i]){f.style.opacity=o.toFixed(3);f.style.filter=b>.05?`blur(${b.toFixed(1)}px)`:''}})}
 function setSlot(j,p){if(slotP[j]===p)return;slotP[j]=p;faces[j].forEach(f=>{f.firstElementChild.src=PH(p)})}
 function remap(target){ris.forEach((_,j)=>{const d=((target+j*step-180)%360+540)%360-180,k=Math.round(d/step);if(Math.abs(k)>=3)setSlot(j,((curP-k)%M+M)%M)})}
 function stepBy(dir){const cur=tw.find(x=>x.k==='ang');const base=cur?cur.to:G.ang;const t=Math.round(base/step)*step+dir*step;if(mode==='in'){curP=((curP+dir)%M+M)%M;remap(t)}anim('ang',t,900);lastStep=performance.now()}
